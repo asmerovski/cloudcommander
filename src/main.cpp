@@ -5,10 +5,10 @@
 
 int main(int argc, char *argv[]) {
     QApplication app(argc, argv);
-    app.setApplicationName("RcloneCommander");
-    app.setOrganizationName("RcloneCommander");
+    app.setApplicationName("CloudCommander");
+    app.setOrganizationName("AppsMall");
     app.setApplicationVersion("1.0.0");
-    app.setWindowIcon(QIcon(":/icons/packaging/icons/scalable/rclone-commander.svg"));
+    app.setWindowIcon(QIcon(":/icons/src/icons/app.svg"));
 
     // Ensure log directory exists
     QDir().mkpath(QStandardPaths::writableLocation(QStandardPaths::AppDataLocation) + "/Logs");

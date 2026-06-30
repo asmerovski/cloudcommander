@@ -24,14 +24,14 @@ DESTDIR="${APPDIR}" cmake --install "${BUILD_DIR}"
 
 echo "==> Bundling Qt dependencies..."
 export QMAKE="${QMAKE:-qmake6}"
-export OUTPUT="RcloneCommander-${VERSION}-x86_64.AppImage"
+export OUTPUT="CloudCommander-${VERSION}-x86_64.AppImage"
 export VERSION
 
 "${TOOLS_DIR}/linuxdeploy" \
   --appdir "${APPDIR}" \
   --plugin qt \
   --output appimage \
-  --desktop-file "${APPDIR}/usr/share/applications/rclone-commander.desktop" \
-  --icon-file    "packaging/icons/256x256/rclone-commander.png"
+  --desktop-file "${APPDIR}/usr/share/applications/cloudcommander.desktop" \
+  --icon-file    "packaging/icons/256x256/cloudcommander.png"
 
 echo "==> AppImage built: ${OUTPUT}"

@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <component type="desktop-application">
-  <id>io.github.rclonecommander</id>
-  <name>Rclone Commander</name>
+  <id>io.github.cloudcommander</id>
+  <name>CloudCommander</name>
   <summary>Dual-panel file manager with rclone cloud backend</summary>
   <description>
     <p>
-      Rclone Commander is a Total-Commander-style dual-panel file manager
+      CloudCommander is a Total-Commander-style dual-panel file manager
       built with Qt6/KF6. It uses rclone as its backend, providing access
       to 40+ cloud storage providers alongside the local filesystem.
     </p>
@@ -23,8 +23,8 @@
   </description>
   <metadata_license>CC0-1.0</metadata_license>
   <project_license>GPL-3.0-or-later</project_license>
-  <url type="homepage">https://github.com/your-org/rclone-commander</url>
-  <url type="bugtracker">https://github.com/your-org/rclone-commander/issues</url>
+  <url type="homepage">https://github.com/asmerovski/cloudcommander</url>
+  <url type="bugtracker">https://github.com/asmerovski/cloudcommander/issues</url>
   <categories>
     <category>Utility</category>
     <category>FileManager</category>
@@ -40,7 +40,7 @@
     <keyword>total commander</keyword>
     <keyword>dual panel</keyword>
   </keywords>
-  <launchable type="desktop-id">rclone-commander.desktop</launchable>
+  <launchable type="desktop-id">cloudcommander.desktop</launchable>
   <releases>
     <release version="1.0.0" date="2025-01-01">
       <description><p>Initial release.</p></description>

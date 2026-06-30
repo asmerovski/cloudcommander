@@ -23,7 +23,7 @@
 #include <QStandardPaths>
 
 MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent) {
-    setWindowTitle("Rclone Commander");
+    setWindowTitle("CloudCommander");
     setMinimumSize(1100, 700);
 
     m_backend = new RcloneBackend(this);
@@ -412,8 +412,8 @@ void MainWindow::onSearch() {
 }
 
 void MainWindow::onAbout() {
-    QMessageBox::about(this, "About Rclone Commander",
-        "<h3>Rclone Commander</h3>"
+    QMessageBox::about(this, "About CloudCommander",
+        "<h3>CloudCommander</h3>"
         "<p>A dual-panel file manager with rclone backend.</p>"
         "<p>Inspired by Total Commander / Air Explorer.</p>"
         "<p><b>Backend:</b> rclone (" + RcloneBackend::version() + ")</p>"
@@ -504,14 +504,14 @@ FileBrowserPanel *MainWindow::activeFocusedPanel() const {
 }
 
 void MainWindow::saveWindowState() {
-    QSettings s("RcloneCommander", "window");
+    QSettings s("CloudCommander", "window");
     s.setValue("geometry", saveGeometry());
     s.setValue("state", saveState());
     s.setValue("splitter", m_mainSplitter->saveState());
 }
 
 void MainWindow::restoreWindowState() {
-    QSettings s("RcloneCommander", "window");
+    QSettings s("CloudCommander", "window");
     if (s.contains("geometry")) restoreGeometry(s.value("geometry").toByteArray());
     if (s.contains("state")) restoreState(s.value("state").toByteArray());
     if (s.contains("splitter")) m_mainSplitter->restoreState(s.value("splitter").toByteArray());

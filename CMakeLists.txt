@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.20)
-project(RcloneCommander VERSION 1.0.0 LANGUAGES CXX)
+project(CloudCommander VERSION 1.0.0 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -79,17 +79,17 @@ install(TARGETS ${PROJECT_NAME}
 
 # .desktop file
 configure_file(
-    ${CMAKE_SOURCE_DIR}/packaging/rclone-commander.desktop.in
-    ${CMAKE_BINARY_DIR}/rclone-commander.desktop
+    ${CMAKE_SOURCE_DIR}/packaging/cloudcommander.desktop.in
+    ${CMAKE_BINARY_DIR}/cloudcommander.desktop
     @ONLY
 )
-install(FILES ${CMAKE_BINARY_DIR}/rclone-commander.desktop
+install(FILES ${CMAKE_BINARY_DIR}/cloudcommander.desktop
     DESTINATION ${CMAKE_INSTALL_DATADIR}/applications
 )
 
 # Icons (hicolor theme hierarchy)
 foreach(SIZE 16 22 32 48 64 128 256)
-    set(ICON_SRC "${CMAKE_SOURCE_DIR}/packaging/icons/${SIZE}x${SIZE}/rclone-commander.png")
+    set(ICON_SRC "${CMAKE_SOURCE_DIR}/packaging/icons/${SIZE}x${SIZE}/cloudcommander.png")
     if(EXISTS ${ICON_SRC})
         install(FILES ${ICON_SRC}
             DESTINATION ${CMAKE_INSTALL_DATADIR}/icons/hicolor/${SIZE}x${SIZE}/apps
@@ -98,7 +98,7 @@ foreach(SIZE 16 22 32 48 64 128 256)
 endforeach()
 
 # SVG icon
-set(SVG_ICON "${CMAKE_SOURCE_DIR}/packaging/icons/scalable/rclone-commander.svg")
+set(SVG_ICON "${CMAKE_SOURCE_DIR}/packaging/icons/scalable/cloudcommander.svg")
 if(EXISTS ${SVG_ICON})
     install(FILES ${SVG_ICON}
         DESTINATION ${CMAKE_INSTALL_DATADIR}/icons/hicolor/scalable/apps
@@ -106,7 +106,7 @@ if(EXISTS ${SVG_ICON})
 endif()
 
 # Man page
-set(MAN_PAGE "${CMAKE_SOURCE_DIR}/packaging/rclone-commander.1")
+set(MAN_PAGE "${CMAKE_SOURCE_DIR}/packaging/cloudcommander.1")
 if(EXISTS ${MAN_PAGE})
     install(FILES ${MAN_PAGE}
         DESTINATION ${CMAKE_INSTALL_MANDIR}/man1
@@ -115,7 +115,7 @@ if(EXISTS ${MAN_PAGE})
 endif()
 
 # AppStream metainfo
-set(METAINFO "${CMAKE_SOURCE_DIR}/packaging/io.github.rclonecommander.metainfo.xml")
+set(METAINFO "${CMAKE_SOURCE_DIR}/packaging/io.github.cloudcommander.metainfo.xml")
 if(EXISTS ${METAINFO})
     install(FILES ${METAINFO}
         DESTINATION ${CMAKE_INSTALL_DATADIR}/metainfo
@@ -123,7 +123,7 @@ if(EXISTS ${METAINFO})
 endif()
 
 # ── CPack — multi-format packaging ───────────────────────────────────────────
-set(CPACK_PACKAGE_NAME              "rclone-commander")
+set(CPACK_PACKAGE_NAME              "cloudcommander")
 set(CPACK_PACKAGE_VERSION           ${PROJECT_VERSION})
 set(CPACK_PACKAGE_VERSION_MAJOR     ${PROJECT_VERSION_MAJOR})
 set(CPACK_PACKAGE_VERSION_MINOR     ${PROJECT_VERSION_MINOR})
@@ -131,20 +131,20 @@ set(CPACK_PACKAGE_VERSION_PATCH     ${PROJECT_VERSION_PATCH})
 set(CPACK_PACKAGE_DESCRIPTION_SUMMARY
     "Dual-panel file manager with rclone cloud backend")
 set(CPACK_PACKAGE_DESCRIPTION
-    "Rclone Commander is a Total-Commander-style dual-panel file manager.\n"
+    "CloudCommander is a Total-Commander-style dual-panel file manager.\n"
     "It uses rclone as its backend, giving access to 40+ cloud providers\n"
     "(S3, Google Drive, OneDrive, Dropbox, SFTP, FTP, WebDAV, SMB …)\n"
     "alongside the local filesystem. Features include tabbed panels,\n"
     "file copy/move/rename/delete, directory sync with live progress,\n"
     "a task scheduler, transfer queue, and a dark theme.")
-set(CPACK_PACKAGE_CONTACT           "dev@rclonecommander.io")
-set(CPACK_PACKAGE_HOMEPAGE_URL      "https://github.com/your-org/rclone-commander")
-set(CPACK_PACKAGE_VENDOR            "RcloneCommander Contributors")
+set(CPACK_PACKAGE_CONTACT           "dev@cloudcommander.io")
+set(CPACK_PACKAGE_HOMEPAGE_URL      "https://github.com/your-org/cloudcommander")
+set(CPACK_PACKAGE_VENDOR            "CloudCommander Contributors")
 set(CPACK_RESOURCE_FILE_LICENSE     "${CMAKE_SOURCE_DIR}/LICENSE")
 set(CPACK_STRIP_FILES               TRUE)
 
 # ── DEB ──────────────────────────────────────────────────────────────────────
-set(CPACK_DEBIAN_PACKAGE_NAME       "rclone-commander")
+set(CPACK_DEBIAN_PACKAGE_NAME       "cloudcommander")
 set(CPACK_DEBIAN_PACKAGE_SECTION    "utils")
 set(CPACK_DEBIAN_PACKAGE_PRIORITY   "optional")
 set(CPACK_DEBIAN_PACKAGE_ARCHITECTURE "amd64")
@@ -158,7 +158,7 @@ set(CPACK_DEBIAN_COMPRESSION_TYPE   "xz")
 set(CPACK_DEBIAN_PACKAGE_SHLIBDEPS  ON)
 
 # ── RPM ──────────────────────────────────────────────────────────────────────
-set(CPACK_RPM_PACKAGE_NAME          "rclone-commander")
+set(CPACK_RPM_PACKAGE_NAME          "cloudcommander")
 set(CPACK_RPM_PACKAGE_GROUP         "Applications/File")
 set(CPACK_RPM_PACKAGE_LICENSE       "GPL-3.0-or-later")
 set(CPACK_RPM_PACKAGE_REQUIRES      "rclone >= 1.50, qt6-qtbase >= 6.2")

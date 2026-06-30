@@ -265,7 +265,7 @@ void SchedulerDialog::setupUI() {
 }
 
 void SchedulerDialog::loadTasks() {
-    QSettings s("RcloneCommander", "scheduler");
+    QSettings s("CloudCommander", "scheduler");
     int count = s.beginReadArray("tasks");
     m_tasks.clear();
     for (int i = 0; i < count; ++i) {
@@ -294,7 +294,7 @@ void SchedulerDialog::loadTasks() {
 }
 
 void SchedulerDialog::saveTasks() {
-    QSettings s("RcloneCommander", "scheduler");
+    QSettings s("CloudCommander", "scheduler");
     s.beginWriteArray("tasks", m_tasks.size());
     for (int i = 0; i < m_tasks.size(); ++i) {
         s.setArrayIndex(i);

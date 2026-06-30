@@ -186,7 +186,7 @@ void OptionsDialog::setupGeneralPage() {
     miscLayout->addWidget(m_parallelDlChk);
 
     auto *startPwRow = new QHBoxLayout;
-    m_passwordOnStartChk = new QCheckBox("Request a password when RcloneCommander starts", miscGroup);
+    m_passwordOnStartChk = new QCheckBox("Request a password when CloudCommander starts", miscGroup);
     m_startPasswordEdit = new QLineEdit(miscGroup);
     m_startPasswordEdit->setEchoMode(QLineEdit::Password);
     m_startPasswordEdit->setMaximumWidth(200);
@@ -287,7 +287,7 @@ void OptionsDialog::setupEmailPage() {
     auto *w = new QWidget;
     auto *layout = new QVBoxLayout(w);
 
-    auto *hintLabel = new QLabel("RcloneCommander can send emails on certain events. Enter your email configuration here.", w);
+    auto *hintLabel = new QLabel("CloudCommander can send emails on certain events. Enter your email configuration here.", w);
     hintLabel->setWordWrap(true);
     hintLabel->setStyleSheet("color: #aaa; font-size: 11px; padding: 4px 0;");
     layout->addWidget(hintLabel);
@@ -336,7 +336,7 @@ void OptionsDialog::setupEmailPage() {
     m_emailPrefixChk = new QCheckBox("Add Prefix to the Subject", dstGroup);
     m_emailPrefixChk->setChecked(true);
     m_emailPrefixEdit = new QLineEdit(dstGroup);
-    m_emailPrefixEdit->setText("[RcloneCommander]");
+    m_emailPrefixEdit->setText("[CloudCommander]");
     m_emailPrefixEdit->setMaximumWidth(200);
     prefRow->addWidget(m_emailPrefixChk);
     prefRow->addWidget(m_emailPrefixEdit);
@@ -357,7 +357,7 @@ void OptionsDialog::onPageChanged(int row) {
 }
 
 void OptionsDialog::loadSettings() {
-    QSettings s("RcloneCommander", "options");
+    QSettings s("CloudCommander", "options");
     m_langCombo->setCurrentText(s.value("language", "English (United States)").toString());
     m_themeCombo->setCurrentText(s.value("theme", "Auto").toString());
     m_uploadsSpin->setValue(s.value("simultaneousUploads", 2).toInt());
@@ -373,7 +373,7 @@ void OptionsDialog::loadSettings() {
 }
 
 void OptionsDialog::saveSettings() {
-    QSettings s("RcloneCommander", "options");
+    QSettings s("CloudCommander", "options");
     s.setValue("language", m_langCombo->currentText());
     s.setValue("theme", m_themeCombo->currentText());
     s.setValue("simultaneousUploads", m_uploadsSpin->value());

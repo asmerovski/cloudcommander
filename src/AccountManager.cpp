@@ -44,7 +44,7 @@ void AccountManager::removeAccount(const QString &id) {
 }
 
 void AccountManager::load() {
-    QSettings s("RcloneCommander", "accounts");
+    QSettings s("CloudCommander", "accounts");
     int count = s.beginReadArray("accounts");
     m_accounts.clear();
     for (int i = 0; i < count; ++i) {
@@ -66,7 +66,7 @@ void AccountManager::load() {
 }
 
 void AccountManager::save() {
-    QSettings s("RcloneCommander", "accounts");
+    QSettings s("CloudCommander", "accounts");
     s.beginWriteArray("accounts", m_accounts.size());
     for (int i = 0; i < m_accounts.size(); ++i) {
         s.setArrayIndex(i);

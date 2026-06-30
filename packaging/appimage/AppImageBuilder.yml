@@ -6,11 +6,11 @@ AppDir:
   path: ./AppDir
 
   app_info:
-    id: io.github.rclonecommander
-    name: RcloneCommander
-    icon: rclone-commander
+    id: io.github.cloudcommander
+    name: CloudCommander
+    icon: cloudcommander
     version: !ENV ${APP_VERSION:-1.0.0}
-    exec: usr/bin/RcloneCommander
+    exec: usr/bin/CloudCommander
     exec_args: $@
 
   apt:
@@ -65,5 +65,5 @@ AppImage:
   arch: x86_64
   comp: xz
   name: RcloneCommander-${APP_VERSION:-1.0.0}-x86_64.AppImage
-  update-information: gh-releases-zsync|your-org|rclone-commander|latest|*x86_64.AppImage.zsync
+  update-information: gh-releases-zsync|AppMall|cloudcommander|latest|*x86_64.AppImage.zsync
   sign-key: None

@@ -1,10 +1,10 @@
 # Maintainer: Your Name <you@example.com>
-pkgname=rclone-commander
+pkgname=cloudcommander
 pkgver=1.0.0
 pkgrel=1
 pkgdesc="Dual-panel file manager with rclone cloud backend (Qt6/KF6)"
 arch=('x86_64' 'aarch64')
-url="https://github.com/your-org/rclone-commander"
+url="https://github.com/asmerovski/cloudcommander"
 license=('GPL3')
 depends=(
     'rclone'
@@ -24,11 +24,11 @@ optdepends=(
 )
 provides=("${pkgname}")
 conflicts=()
-source=("${pkgname}-${pkgver}.tar.gz::https://github.com/your-org/rclone-commander/archive/refs/tags/v${pkgver}.tar.gz")
+source=("${pkgname}-${pkgver}.tar.gz::https://github.com/asmerovski/cloudcommander/archive/refs/tags/v${pkgver}.tar.gz")
 sha256sums=('SKIP')   # replace with actual checksum for release
 
 # To build from local source during development:
-#   source=("${pkgname}::git+file:///path/to/rclone-commander")
+#   source=("${pkgname}::git+file:///path/to/cloudcommander")
 
 prepare() {
     cd "${srcdir}/${pkgname}-${pkgver}"
