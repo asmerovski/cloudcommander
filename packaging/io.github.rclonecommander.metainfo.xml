@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.rclonecommander</id>
+  <name>Rclone Commander</name>
+  <summary>Dual-panel file manager with rclone cloud backend</summary>
+  <description>
+    <p>
+      Rclone Commander is a Total-Commander-style dual-panel file manager
+      built with Qt6/KF6. It uses rclone as its backend, providing access
+      to 40+ cloud storage providers alongside the local filesystem.
+    </p>
+    <ul>
+      <li>Dual tabbed panels for efficient file management</li>
+      <li>Cloud support: S3, Google Drive, OneDrive, Dropbox, SFTP, FTP, WebDAV, SMB and more</li>
+      <li>File operations: copy (F5), move (F6), rename (F2), delete, new folder (F7)</li>
+      <li>Directory sync with dry-run, checksum, bandwidth limiting and live progress</li>
+      <li>Task scheduler for automated copy/sync jobs</li>
+      <li>Transfer queue with per-job progress bars</li>
+      <li>Breadcrumb navigation bar with inline path editing</li>
+      <li>Full-text search across local and cloud paths</li>
+      <li>Dark theme throughout</li>
+    </ul>
+  </description>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-3.0-or-later</project_license>
+  <url type="homepage">https://github.com/your-org/rclone-commander</url>
+  <url type="bugtracker">https://github.com/your-org/rclone-commander/issues</url>
+  <categories>
+    <category>Utility</category>
+    <category>FileManager</category>
+    <category>System</category>
+  </categories>
+  <keywords>
+    <keyword>file manager</keyword>
+    <keyword>rclone</keyword>
+    <keyword>cloud</keyword>
+    <keyword>s3</keyword>
+    <keyword>sftp</keyword>
+    <keyword>ftp</keyword>
+    <keyword>total commander</keyword>
+    <keyword>dual panel</keyword>
+  </keywords>
+  <launchable type="desktop-id">rclone-commander.desktop</launchable>
+  <releases>
+    <release version="1.0.0" date="2025-01-01">
+      <description><p>Initial release.</p></description>
+    </release>
+  </releases>
+  <content_rating type="oars-1.1"/>
+</component>

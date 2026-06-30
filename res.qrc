@@ -1,0 +1,5 @@
+<RCC>
+    <qresource prefix="/icons">
+        <file>packaging/icons/scalable/rclone-commander.svg</file>
+    </qresource>
+</RCC>

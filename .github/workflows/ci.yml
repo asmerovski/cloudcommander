@@ -1,0 +1,71 @@
+name: CI – Compile Check & Lint
+
+on:
+  pull_request:
+    branches: [main, develop]
+  push:
+    branches: [develop]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+
+# ── Quick compile check on Ubuntu ─────────────────────────────────────────────
+  compile-ubuntu:
+    name: Compile (Ubuntu 22.04, Qt6)
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Qt6
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends \
+            build-essential cmake ninja-build \
+            qt6-base-dev qt6-base-dev-tools \
+            libqt6network6 libqt6concurrent6-dev
+
+      - name: Configure (Debug)
+        run: |
+          cmake -B build -G Ninja \
+            -DCMAKE_BUILD_TYPE=Debug \
+            -DCMAKE_CXX_FLAGS="-Wall -Wextra -Wpedantic -Werror"
+
+      - name: Build
+        run: cmake --build build --parallel
+
+# ── clang-format style check ─────────────────────────────────────────────────
+  clang-format:
+    name: clang-format style check
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install clang-format
+        run: sudo apt-get install -y --no-install-recommends clang-format-17
+
+      - name: Check formatting
+        run: |
+          find src/ -name '*.cpp' -o -name '*.h' | \
+          xargs clang-format-17 --dry-run --Werror --style=file \
+          2>&1 | tee fmt-report.txt
+          if [ -s fmt-report.txt ]; then
+            echo "::error::Formatting errors found. Run: find src/ -name '*.cpp' -o -name '*.h' | xargs clang-format -i --style=file"
+            exit 1
+          fi
+          echo "All files correctly formatted."
+
+# ── CMake lint ────────────────────────────────────────────────────────────────
+  cmake-lint:
+    name: cmake-lint
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install cmake-lint
+        run: pip3 install --quiet cmakelang
+
+      - name: Lint CMakeLists.txt
+        run: cmake-lint CMakeLists.txt --suppress-decorations || true

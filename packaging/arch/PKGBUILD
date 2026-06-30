@@ -1,0 +1,64 @@
+# Maintainer: Your Name <you@example.com>
+pkgname=rclone-commander
+pkgver=1.0.0
+pkgrel=1
+pkgdesc="Dual-panel file manager with rclone cloud backend (Qt6/KF6)"
+arch=('x86_64' 'aarch64')
+url="https://github.com/your-org/rclone-commander"
+license=('GPL3')
+depends=(
+    'rclone'
+    'qt6-base'
+)
+makedepends=(
+    'cmake'
+    'extra-cmake-modules'   # optional KF6
+    'ninja'
+    'qt6-base'
+)
+optdepends=(
+    'kf6-iconthemes: better icon theme integration'
+    'kf6-widgetsaddons: additional KDE widgets'
+    'qt6-wayland: Wayland display support'
+    'qt6-svg: SVG icon support'
+)
+provides=("${pkgname}")
+conflicts=()
+source=("${pkgname}-${pkgver}.tar.gz::https://github.com/your-org/rclone-commander/archive/refs/tags/v${pkgver}.tar.gz")
+sha256sums=('SKIP')   # replace with actual checksum for release
+
+# To build from local source during development:
+#   source=("${pkgname}::git+file:///path/to/rclone-commander")
+
+prepare() {
+    cd "${srcdir}/${pkgname}-${pkgver}"
+    # Apply any patches here
+}
+
+build() {
+    cmake \
+        -B build \
+        -S "${pkgname}-${pkgver}" \
+        -G Ninja \
+        -DCMAKE_BUILD_TYPE=Release \
+        -DCMAKE_INSTALL_PREFIX=/usr \
+        -DCMAKE_INSTALL_LIBDIR=lib
+    cmake --build build
+}
+
+check() {
+    # No automated tests yet
+    :
+}
+
+package() {
+    DESTDIR="${pkgdir}" cmake --install build
+
+    # Install license
+    install -Dm644 "${pkgname}-${pkgver}/LICENSE" \
+        "${pkgdir}/usr/share/licenses/${pkgname}/LICENSE"
+
+    # Install man page
+    install -Dm644 "${pkgname}-${pkgver}/packaging/rclone-commander.1" \
+        "${pkgdir}/usr/share/man/man1/rclone-commander.1"
+}

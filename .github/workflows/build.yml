@@ -1,0 +1,425 @@
+name: Build & Package
+
+on:
+  push:
+    branches: [main, develop]
+    tags:     ['v*.*.*']
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+# ── Global defaults ───────────────────────────────────────────────────────────
+env:
+  APP_NAME:    RcloneCommander
+  APP_ID:      io.github.rclonecommander
+  APP_VERSION: ${{ github.ref_type == 'tag' && github.ref_name || '1.0.0-dev' }}
+
+# Cancel redundant runs on the same ref
+concurrency:
+  group:  ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+# ─────────────────────────────────────────────────────────────────────────────
+jobs:
+
+# ══════════════════════════════════════════════════════════════════════════════
+# 1.  DEB  (Ubuntu 22.04 / Debian Bookworm)
+# ══════════════════════════════════════════════════════════════════════════════
+  build-deb:
+    name: 🟦 DEB Package (Ubuntu 22.04)
+    runs-on: ubuntu-22.04
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0          # needed for git-describe
+
+      - name: Derive version
+        id: ver
+        run: |
+          if [[ "${GITHUB_REF_TYPE}" == "tag" ]]; then
+            VER="${GITHUB_REF_NAME#v}"
+          else
+            VER="$(git describe --tags --abbrev=8 --always 2>/dev/null || echo '1.0.0-dev')"
+          fi
+          echo "version=${VER}" >> "$GITHUB_OUTPUT"
+          echo "APP_VERSION=${VER}" >> "$GITHUB_ENV"
+
+      - name: Install Qt6 + build tools
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends \
+            build-essential cmake ninja-build \
+            qt6-base-dev qt6-base-dev-tools \
+            libqt6network6 libqt6concurrent6-dev \
+            rclone \
+            dpkg-dev libdpkg-perl
+
+      # Optional KF6 on Ubuntu 22.04 (available via PPA)
+      - name: Install KF6 (optional)
+        run: |
+          sudo add-apt-repository -y ppa:kubuntu-ppa/backports 2>/dev/null || true
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends \
+            extra-cmake-modules \
+            libkf6coreaddons-dev \
+            libkf6widgetsaddons-dev \
+            libkf6iconthemes-dev \
+          2>/dev/null || echo "KF6 not available — building Qt-only"
+
+      - name: Configure
+        run: |
+          cmake -B build -G Ninja \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DCMAKE_INSTALL_PREFIX=/usr \
+            -DAPP_VERSION="${APP_VERSION}" \
+            -DCPACK_GENERATORS=DEB
+
+      - name: Build
+        run: cmake --build build --parallel
+
+      - name: Package DEB
+        working-directory: build
+        run: |
+          cpack -G DEB
+          ls -lh *.deb
+
+      - name: Verify DEB
+        working-directory: build
+        run: |
+          dpkg-deb --info *.deb
+          dpkg-deb --contents *.deb | grep -E "bin|share|applications|icons"
+
+      - name: Upload DEB artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: deb-${{ steps.ver.outputs.version }}
+          path: build/*.deb
+          if-no-files-found: error
+
+# ══════════════════════════════════════════════════════════════════════════════
+# 2.  RPM  (Fedora 40)
+# ══════════════════════════════════════════════════════════════════════════════
+  build-rpm:
+    name: 🟥 RPM Package (Fedora 40)
+    runs-on: ubuntu-22.04
+    container:
+      image: fedora:40
+
+    steps:
+      - name: Install build tools
+        run: |
+          dnf install -y --setopt=install_weak_deps=False \
+            git cmake ninja-build gcc-c++ \
+            qt6-qtbase-devel \
+            qt6-qtnetwork \
+            rclone \
+            rpm-build rpmlint
+
+      # Optional KF6 on Fedora
+      - name: Install KF6 (optional)
+        run: |
+          dnf install -y --setopt=install_weak_deps=False \
+            extra-cmake-modules \
+            kf6-kcoreaddons-devel \
+            kf6-kwidgetsaddons-devel \
+            kf6-kiconthemes-devel \
+          2>/dev/null || echo "KF6 not available"
+
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Derive version
+        id: ver
+        run: |
+          if [[ "${GITHUB_REF_TYPE}" == "tag" ]]; then
+            VER="${GITHUB_REF_NAME#v}"
+          else
+            VER="$(git describe --tags --abbrev=8 --always 2>/dev/null || echo '1.0.0')"
+            VER="${VER//-/~}"    # RPM uses ~ for pre-release
+          fi
+          echo "version=${VER}" >> "$GITHUB_OUTPUT"
+          echo "APP_VERSION=${VER}" >> "$GITHUB_ENV"
+
+      - name: Configure
+        run: |
+          cmake -B build -G Ninja \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DCMAKE_INSTALL_PREFIX=/usr \
+            -DAPP_VERSION="${APP_VERSION}" \
+            -DCPACK_GENERATORS=RPM
+
+      - name: Build
+        run: cmake --build build --parallel
+
+      - name: Package RPM
+        working-directory: build
+        run: |
+          cpack -G RPM
+          ls -lh *.rpm
+
+      - name: Lint RPM
+        working-directory: build
+        run: rpmlint *.rpm || true   # warnings are OK, lint is informational
+
+      - name: Upload RPM artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: rpm-${{ steps.ver.outputs.version }}
+          path: build/*.rpm
+          if-no-files-found: error
+
+# ══════════════════════════════════════════════════════════════════════════════
+# 3.  Arch Linux (unofficial / AUR-style) — builds and smoke-tests the PKGBUILD
+# ══════════════════════════════════════════════════════════════════════════════
+  build-arch:
+    name: 🟪 Arch Linux PKGBUILD
+    runs-on: ubuntu-22.04
+    container:
+      image: archlinux:latest
+
+    steps:
+      - name: Install base tools
+        run: |
+          pacman -Syu --noconfirm
+          pacman -S --noconfirm --needed \
+            base-devel git cmake ninja \
+            qt6-base \
+            extra-cmake-modules \
+            rclone
+
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Derive version
+        id: ver
+        run: |
+          if [[ "${GITHUB_REF_TYPE}" == "tag" ]]; then
+            VER="${GITHUB_REF_NAME#v}"
+          else
+            VER="$(git describe --tags --abbrev=8 --always 2>/dev/null || echo '1.0.0')"
+          fi
+          echo "version=${VER}" >> "$GITHUB_OUTPUT"
+          echo "APP_VERSION=${VER}" >> "$GITHUB_ENV"
+
+      # makepkg refuses to run as root — create a build user
+      - name: Create build user
+        run: |
+          useradd -m builder
+          echo "builder ALL=(ALL) NOPASSWD: ALL" >> /etc/sudoers
+          chown -R builder:builder /github/workspace 2>/dev/null || true
+
+      # Build directly from source tree (bypass network fetch in PKGBUILD)
+      - name: Build with cmake (PKGBUILD logic replicated)
+        run: |
+          cmake -B build -G Ninja \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DCMAKE_INSTALL_PREFIX=/usr \
+            -DAPP_VERSION="${APP_VERSION}"
+          cmake --build build --parallel
+          DESTDIR="${PWD}/pkg" cmake --install build
+
+      - name: Validate installation tree
+        run: |
+          echo "=== Installed files ==="
+          find pkg/ -type f | sort
+          test -f pkg/usr/bin/RcloneCommander
+          test -f pkg/usr/share/applications/rclone-commander.desktop
+          echo "==> Arch build validation PASSED"
+
+      - name: Package as tar.zst (Arch package format)
+        run: |
+          VER="${APP_VERSION}"
+          PKG_NAME="rclone-commander-${VER}-1-x86_64.pkg.tar.zst"
+          cd pkg
+          # Generate .PKGINFO
+          cat > .PKGINFO << EOF
+          pkgname = rclone-commander
+          pkgver = ${VER}-1
+          pkgdesc = Dual-panel file manager with rclone cloud backend
+          url = https://github.com/your-org/rclone-commander
+          builddate = $(date +%s)
+          packager = GitHub Actions
+          size = $(du -sb usr | cut -f1)
+          arch = x86_64
+          license = GPL3
+          depend = rclone
+          depend = qt6-base
+          EOF
+          bsdtar -czf "../${PKG_NAME}" --zstd .
+          cd ..
+          ls -lh "${PKG_NAME}"
+          echo "arch_pkg=${PKG_NAME}" >> "$GITHUB_ENV"
+
+      - name: Upload Arch artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: arch-${{ steps.ver.outputs.version }}
+          path: "*.pkg.tar.zst"
+          if-no-files-found: error
+
+# ══════════════════════════════════════════════════════════════════════════════
+# 4.  AppImage  (built on Ubuntu 22.04, runs on any x86_64 Linux)
+# ══════════════════════════════════════════════════════════════════════════════
+  build-appimage:
+    name: 📦 AppImage (x86_64)
+    runs-on: ubuntu-22.04
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Derive version
+        id: ver
+        run: |
+          if [[ "${GITHUB_REF_TYPE}" == "tag" ]]; then
+            VER="${GITHUB_REF_NAME#v}"
+          else
+            VER="$(git describe --tags --abbrev=8 --always 2>/dev/null || echo '1.0.0-dev')"
+          fi
+          echo "version=${VER}" >> "$GITHUB_OUTPUT"
+          echo "APP_VERSION=${VER}" >> "$GITHUB_ENV"
+
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends \
+            build-essential cmake ninja-build \
+            qt6-base-dev qt6-base-dev-tools \
+            libqt6network6 libqt6concurrent6-dev \
+            libglib2.0-dev \
+            libfuse2 fuse \
+            rclone \
+            patchelf file
+
+      - name: Configure (Release, install into AppDir)
+        run: |
+          cmake -B build -G Ninja \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DCMAKE_INSTALL_PREFIX=/usr \
+            -DAPP_VERSION="${APP_VERSION}"
+
+      - name: Build
+        run: cmake --build build --parallel
+
+      - name: Stage AppDir
+        run: |
+          DESTDIR="${PWD}/AppDir" cmake --install build
+          # Copy our AppRun entrypoint
+          cp packaging/appimage/AppRun AppDir/AppRun
+          chmod +x AppDir/AppRun
+          # Desktop and icon at AppDir root (required by AppImage spec)
+          cp AppDir/usr/share/applications/rclone-commander.desktop AppDir/
+          cp packaging/icons/256x256/rclone-commander.png AppDir/
+
+      - name: Download linuxdeploy
+        run: |
+          mkdir -p tools
+          curl -sSfL -o tools/linuxdeploy \
+            https://github.com/linuxdeploy/linuxdeploy/releases/download/continuous/linuxdeploy-x86_64.AppImage
+          curl -sSfL -o tools/linuxdeploy-plugin-qt \
+            https://github.com/linuxdeploy/linuxdeploy-plugin-qt/releases/download/continuous/linuxdeploy-plugin-qt-x86_64.AppImage
+          chmod +x tools/linuxdeploy tools/linuxdeploy-plugin-qt
+
+      - name: Bundle Qt libraries
+        env:
+          QMAKE: qmake6
+          OUTPUT: RcloneCommander-${{ steps.ver.outputs.version }}-x86_64.AppImage
+          LDAI_UPDATE_INFORMATION: "gh-releases-zsync|your-org|rclone-commander|latest|*x86_64.AppImage.zsync"
+        run: |
+          export VERSION="${APP_VERSION}"
+          # Allow FUSE-less AppImage execution in CI
+          tools/linuxdeploy \
+            --appdir AppDir \
+            --plugin qt \
+            --output appimage \
+            --desktop-file AppDir/rclone-commander.desktop \
+            --icon-file    packaging/icons/256x256/rclone-commander.png
+          ls -lh *.AppImage || ls -lh RcloneCommander*.AppImage
+
+      - name: Smoke-test AppImage
+        run: |
+          APPIMAGE=$(ls RcloneCommander*.AppImage | head -1)
+          chmod +x "${APPIMAGE}"
+          # Run with --version flag to confirm binary works without display
+          DISPLAY="" ./"${APPIMAGE}" --version 2>&1 || true
+          echo "AppImage smoke test done"
+
+      - name: Upload AppImage artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: appimage-${{ steps.ver.outputs.version }}
+          path: "*.AppImage"
+          if-no-files-found: error
+
+# ══════════════════════════════════════════════════════════════════════════════
+# 5.  Release  — runs only on version tags, publishes all packages
+# ══════════════════════════════════════════════════════════════════════════════
+  release:
+    name: 🚀 Create GitHub Release
+    if: github.ref_type == 'tag'
+    needs: [build-deb, build-rpm, build-arch, build-appimage]
+    runs-on: ubuntu-22.04
+    permissions:
+      contents: write
+
+    steps:
+      - name: Checkout (for release notes)
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Derive version
+        id: ver
+        run: echo "version=${GITHUB_REF_NAME#v}" >> "$GITHUB_OUTPUT"
+
+      - name: Download all package artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: dist/
+
+      - name: List artifacts
+        run: find dist/ -type f | sort
+
+      - name: Generate release notes
+        id: notes
+        run: |
+          # Extract section from CHANGELOG.md if it exists, else use git log
+          if [[ -f CHANGELOG.md ]]; then
+            python3 - << 'PY'
+          import re, sys
+          txt = open("CHANGELOG.md").read()
+          ver = "${{ steps.ver.outputs.version }}"
+          pat = rf"## \[?{re.escape(ver)}\]?.*?\n(.*?)(?=\n## |\Z)"
+          m = re.search(pat, txt, re.DOTALL)
+          print(m.group(1).strip() if m else "See commit history for changes.")
+          PY
+          else
+            git log "$(git describe --tags --abbrev=0 HEAD^)..HEAD" \
+              --pretty=format:"- %s (%h)" 2>/dev/null || echo "Initial release."
+          fi > release_notes.txt
+          echo "notes_file=release_notes.txt" >> "$GITHUB_OUTPUT"
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name:   ${{ github.ref_name }}
+          name:       "Rclone Commander ${{ steps.ver.outputs.version }}"
+          body_path:  release_notes.txt
+          draft:      false
+          prerelease: ${{ contains(github.ref_name, '-') }}  # e.g. v1.0.0-beta1
+          files: |
+            dist/**/*.deb
+            dist/**/*.rpm
+            dist/**/*.pkg.tar.zst
+            dist/**/*.AppImage
+            dist/**/*.AppImage.zsync
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

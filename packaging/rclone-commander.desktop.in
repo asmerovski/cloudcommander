@@ -1,0 +1,14 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=Rclone Commander
+GenericName=File Manager
+Comment=Dual-panel file manager with rclone cloud backend
+Exec=RcloneCommander %F
+Icon=rclone-commander
+Terminal=false
+StartupWMClass=RcloneCommander
+Categories=Utility;FileManager;System;
+MimeType=inode/directory;
+Keywords=file;manager;cloud;rclone;ftp;sftp;s3;sync;
+X-AppStream-Ignore=false

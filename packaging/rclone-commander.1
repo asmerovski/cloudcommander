@@ -1,0 +1,62 @@
+.TH RCLONE-COMMANDER 1 "2025-01-01" "1.0.0" "Rclone Commander Manual"
+.SH NAME
+RcloneCommander \- dual-panel file manager with rclone cloud backend
+.SH SYNOPSIS
+.B RcloneCommander
+[\fIOPTIONS\fP]
+.SH DESCRIPTION
+.B Rclone Commander
+is a Total-Commander-style dual-panel file manager built with Qt6/KF6.
+It uses \fBrclone\fP(1) as its backend to provide access to 40+ cloud
+storage providers (Amazon S3, Google Drive, Microsoft OneDrive, Dropbox,
+SFTP, FTP, WebDAV, SMB, and many more) alongside the local filesystem.
+.PP
+Both panels support multiple tabs. Files can be copied (F5), moved (F6),
+renamed (F2), or deleted across any combination of local and cloud paths.
+.SH OPTIONS
+.TP
+.B \-\-help
+Show help and exit.
+.TP
+.B \-\-version
+Show version and exit.
+.SH KEYBOARD SHORTCUTS
+.TP
+.B F2
+Rename selected file/directory.
+.TP
+.B F5
+Copy selection to the other panel.
+.TP
+.B F6
+Move selection to the other panel.
+.TP
+.B F7
+Create a new directory.
+.TP
+.B Del
+Delete selected file(s).
+.TP
+.B Ctrl+T
+Open a new tab in the current panel.
+.TP
+.B Ctrl+W
+Close the current tab.
+.SH FILES
+.TP
+.I ~/.config/RcloneCommander/
+Application configuration and account data.
+.TP
+.I ~/.local/share/RcloneCommander/Logs/
+Scheduled-task log files.
+.SH DEPENDENCIES
+.B rclone
+must be installed and available on \fIPATH\fP.
+See \fBhttps://rclone.org/install/\fP for installation instructions.
+.SH SEE ALSO
+.BR rclone (1),
+.BR rclone-config (1)
+.SH BUGS
+Report bugs at \fBhttps://github.com/your-org/rclone-commander/issues\fP
+.SH AUTHORS
+The Rclone Commander Contributors.
